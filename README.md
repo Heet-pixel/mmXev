@@ -34,3 +34,7 @@ marketxverse-dashboard/ is your original client ledger, unchanged and run separa
 - `/sitemap.xml` lists only public indexable pages (currently `/`; `PUBLIC_PAGES` in `server.js`). `/robots.txt` blocks login, admin, app, privacy and `/api/`, and points to the sitemap.
 - Metadata lives in the `<head>` of `site/index.html` (placeholders `%%SITE_URL%%` are filled by the server).
 - Render env vars: `SITE_URL=https://mmxev.com`, `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, optional `COOKIE_SECURE=1` and `SMTP_*`.
+
+## Dark default + MMXEV branding
+- **Default theme is now dark.** Light ("Ice") is opt-in from the sun/moon button; the choice is saved in `localStorage` key `mm-theme` and is shared by the website and the member pages (login / privacy / dashboard / admin).
+- Top ticker label is now **MM × EV**; the nav brand is the **MMXEV** wordmark image `site/assets/mmxev-logo.png` (cropped from the master logo).

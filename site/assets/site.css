@@ -1,8 +1,7 @@
 /* =====================================================================
    MarketMinds × EquiVerse — site styles
-   Default theme: "Ice" — cool white and pale glacier blue, deep navy text,
-   with the brand's cyan-blue (the bull / growth arc) and amber (the bear /
-   bars arc) as accents. A "Dusk" dark theme is kept behind the theme toggle.
+   Default theme: "Dusk" (dark). A light "Ice" theme (cool white and pale
+   glacier blue) is available from the sun/moon toggle in the header.
    ===================================================================== */
 
 /* ---------- Tokens ---------- */
@@ -23,8 +22,7 @@
   --nav-h: 68px;
 }
 
-/* Ice — default. Crisp white cards on a pale glacier-blue page. */
-:root,
+/* Ice — optional light theme (toggle in the header). Crisp white cards on a pale glacier-blue page. */
 [data-theme="light"] {
   color-scheme: light;
   --bg: #f3f8fc;
@@ -63,7 +61,8 @@
   --notice-line: #ecd08a;
 }
 
-/* Dusk — optional dark theme (toggle in the header). */
+/* Dusk — DEFAULT dark theme (also applies if no theme attribute is set). */
+:root:not([data-theme]),
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #1b2c35;
@@ -251,6 +250,10 @@ button { cursor: pointer; }
 .brand-name .mind { color: var(--teal); }
 .brand-name .x { color: var(--text-3); font-weight: 400; margin: 0 .3em; }
 .brand-name .eq { color: var(--gold); }
+
+/* MMXEV wordmark (nav). The artwork has its own dark backdrop, so it sits in a dark chip in both themes. */
+.brand-logo { background: #030b14; border: 1px solid var(--line-strong); border-radius: 12px; padding: 4px 10px; }
+.brand-logo img { display: block; height: 38px; width: auto; max-width: 100%; }
 
 .nav-links { display: flex; align-items: center; gap: 2px; }
 .nav-links a {
@@ -658,6 +661,7 @@ button { cursor: pointer; }
   .brand { gap: 10px; }
   .brand-name { font-size: .74rem; letter-spacing: .03em; }
   .brand-mark { width: 34px; height: 34px; }
+  .brand-logo img { height: 30px; }
   .services-grid, .testimonials-grid { grid-template-columns: minmax(0, 1fr); }
   .trust-grid { grid-template-columns: minmax(0, 1fr); }
   .form-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -681,6 +685,8 @@ button { cursor: pointer; }
   .brand-name { font-size: .66rem; letter-spacing: .02em; white-space: normal; line-height: 1.2; }
   .brand-name .x { margin: 0 .15em; }
   .brand-mark { width: 30px; height: 30px; }
+  .brand-logo { padding: 3px 8px; }
+  .brand-logo img { height: 26px; }
 }
 @media (hover: none) and (pointer: coarse) {
   .btn:hover, .fab:hover { transform: none; }
@@ -722,8 +728,8 @@ a.news-headline:hover { color: var(--teal); }
 .ticker-scroll { flex: 1; min-width: 0; overflow: hidden; padding: 9px 0; }
 .ticker-logo { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 max(14px, var(--gutter)); background: var(--bg-2); border-right: 1px solid var(--line); position: relative; z-index: 2; }
 .ticker-logo .brand-mark { width: 26px; height: 26px; }
-.ticker-logo .brand-name { font-size: .74rem; }
-@media (max-width: 640px) { .ticker-logo { padding: 0 12px; } .ticker-logo .brand-name { display: none; } }
+.ticker-logo .brand-name { font-size: .78rem; letter-spacing: .08em; }
+@media (max-width: 640px) { .ticker-logo { padding: 0 12px; gap: 8px; } .ticker-logo .brand-name { font-size: .72rem; } }
 
 
 /* =====================================================================

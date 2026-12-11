@@ -130,7 +130,12 @@ async function siteApi(req,res,p,u){
  if(p==='/api/site/market'){const v=await siteMarket();if(v.stale)v.open=false;return json(res,200,v)}
  if(p==='/api/site/chart'){const s=u.searchParams.get('s'),tf=u.searchParams.get('tf');if(!SITE_IDX[s]||!TFMAP[tf])return json(res,400,{error:'bad request'});const v=await siteChart(s,tf);return json(res,200,v)}
  json(res,404,{error:'Not found'})}
-const SITE_URL=(process.env.SITE_URL||'http://localhost:3000').replace(/\/+$/,'');
+const PROD_URL='https://mmxev.com';
+const SITE_URL=(()=>{const v=String(process.env.SITE_URL||'').trim().replace(/\/+$/,'');return /^https:\/\/[^\s/]+$/i.test(v)&&!/localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(v)?v:PROD_URL})();
+const PUBLIC_PAGES=['/'];
+const sitemapXml=()=>{let lm='';try{lm='<lastmod>'+fs.statSync(path.join(SITE,'index.html')).mtime.toISOString().slice(0,10)+'</lastmod>'}catch{}
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+PUBLIC_PAGES.map(x=>'  <url><loc>'+SITE_URL+x+'</loc>'+lm+'</url>').join('\n')+'\n</urlset>\n'};
+const robotsTxt=()=>'User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /admin\nDisallow: /app\nDisallow: /privacy\nDisallow: /api/\n\nSitemap: '+SITE_URL+'/sitemap.xml\n';
 const SMIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.webp':'image/webp'};
 function sfile(res,rel){const root=path.join(SITE,rel.startsWith('assets/')?'assets':'.'),full=path.join(SITE,rel);
  if(!full.startsWith(root)||(rel!=='index.html'&&!rel.startsWith('assets/')))return res.writeHead(404),res.end('Not found');
@@ -144,8 +149,9 @@ async function init(){const c=new MongoClient(MONGO,{serverSelectionTimeoutMS:80
 
 const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),p=u.pathname,ip=req.socket.remoteAddress;
  try{
- if(p==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});return res.end('User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /admin\nDisallow: /app\nDisallow: /privacy\nDisallow: /api/\n\nSitemap: '+SITE_URL+'/sitemap.xml\n')}
- if(p==='/sitemap.xml'){res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8'});return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+SITE_URL+'/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n')}
+ if((req.method==='GET'||req.method==='HEAD')&&/^www\.mmxev\.com(:\d+)?$/i.test(req.headers.host||'')){res.writeHead(301,{Location:PROD_URL+req.url});return res.end()}
+ if(p==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'});return res.end(robotsTxt())}
+ if(p==='/sitemap.xml'){res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'});return res.end(sitemapXml())}
  if(p==='/assets/style.css')return file(res,'style.css');
  if(p==='/logout'){await endSess(req);return go(res,'/',{'Set-Cookie':clr(req)})}
  if(p.startsWith('/api/site/')){if(!limit('s'+ip,240,6e4))return json(res,429,{error:'Too many requests'});return await siteApi(req,res,p,u)}
@@ -173,5 +179,5 @@ const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://
  if(p==='/api/quotes')return json(res,200,await quotes((u.searchParams.get('s')||'').split(',').slice(0,40)));
  res.writeHead(404);res.end('Not found');
  }catch(e){console.error(e.message);json(res,502,{error:'Upstream data error: '+e.message})}});
-server.listen(PORT,()=>console.log(`Website running at http://localhost:${PORT}`));
+server.listen(PORT,()=>console.log(`Website running on port ${PORT} (public URL: ${SITE_URL})`));
 (function boot(){init().then(()=>console.log('MongoDB connected, login is ready')).catch(e=>{console.error('\nCould not connect to MongoDB at '+MONGO+'\n'+e.message+'\nThe website is running; login will work once MongoDB is reachable (retrying every 10s). Set MONGODB_URI if needed.');U=undefined;setTimeout(boot,1e4)})})();

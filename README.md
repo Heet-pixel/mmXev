@@ -30,6 +30,7 @@ marketxverse-dashboard/ is your original client ledger, unchanged and run separa
 - Run as before: `npm install` then `node server.js`.
 
 ## SEO / search metadata
-- Set `SITE_URL` (e.g. `https://www.yourdomain.com`) in the environment. It fills canonical, Open Graph and JSON-LD URLs, `/robots.txt` and `/sitemap.xml`.
-- Metadata lives in the `<head>` of `site/index.html` (title, description, keywords, geo tags, JSON-LD for MarketMinds / EquiVerse / Ahmedabad).
-- After going live: add the domain in Google Search Console, submit `/sitemap.xml`, and create + verify a Google Business Profile for "near me" results.
+- Production URL is `https://mmxev.com`. `SITE_URL` may override it, but a missing, non-https or localhost value is ignored, so canonical / Open Graph / JSON-LD / sitemap / robots never contain localhost.
+- `/sitemap.xml` lists only public indexable pages (currently `/`; `PUBLIC_PAGES` in `server.js`). `/robots.txt` blocks login, admin, app, privacy and `/api/`, and points to the sitemap.
+- Metadata lives in the `<head>` of `site/index.html` (placeholders `%%SITE_URL%%` are filled by the server).
+- Render env vars: `SITE_URL=https://mmxev.com`, `MONGODB_URI`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, optional `COOKIE_SECURE=1` and `SMTP_*`.

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="/img/favicon.png" />
+<title>MarketMinds × EquiVerse — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="login-body">
+
+  <main class="login-card">
+    <img class="login-logo" src="/img/favicon.png" alt="" width="56" height="56" />
+    <p class="login-mark">MarketMinds × EquiVerse</p>
+    <h1 class="login-title">Client Ledger</h1>
+    <p class="login-sub">Enter the access code to open the dashboard.</p>
+
+    <form id="login-form" autocomplete="off">
+      <label for="password">Access code</label>
+      <input type="password" id="password" name="password" placeholder="••••••••" required />
+      <button type="submit">Unlock dashboard</button>
+      <p id="login-error" class="login-error" hidden></p>
+    </form>
+  </main>
+
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sign in · MarketPulse</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><div class="login"><div class="card lc"><div class="brand" style="font-size:24px">Market<b>Pulse</b></div><p style="margin:0 0 6px"><a class="lnk" href="/" style="padding:0">← Back to website</a></p><p class="mu" id="sub" style="margin:6px 0 20px">NSE &amp; BSE market intelligence. Sign in to continue.</p><div class="warn" id="note" hidden></div><div class="err" id="e"></div>
+<form id="f1" autocomplete="on"><label>Email</label><input class="in" id="em" type="text" inputmode="email" autocomplete="username" autocapitalize="none" required autofocus><button class="btn" style="width:100%">Continue</button></form>
+<form id="f2" hidden><label>Password</label><input class="in" id="pw" type="password" autocomplete="current-password" required><label class="chk"><input type="checkbox" id="rm1"> Remember me for 7 days on this device</label><button class="btn" style="width:100%">Sign in</button><button type="button" class="lnk" data-b>← Use a different email</button></form>
+<form id="f3" hidden><p class="mu" style="margin-top:0">First time here. We sent a 6-digit code to <b id="to"></b>.</p><label>Verification code</label><input class="in" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="btn" style="width:100%">Verify code</button><button type="button" class="lnk" id="rs">Resend code</button> <button type="button" class="lnk" data-b>Change email</button></form>
+<form id="f4" hidden><p class="mu" style="margin-top:0">Email verified. Create your password (8+ characters, letters and numbers).</p><label>New password</label><input class="in" id="n1" type="password" autocomplete="new-password" required><label>Confirm password</label><input class="in" id="n2" type="password" autocomplete="new-password" required><button class="btn" style="width:100%">Create password</button></form>
+<form id="f5" hidden><p class="ok" style="margin-top:0">Password created.</p><label class="chk"><input type="checkbox" id="rm2"> Remember me for 7 days on this device</label><button class="btn" style="width:100%">Continue</button></form></div></div>
+<script>
+const $=s=>document.querySelector(s),F=['f1','f2','f3','f4','f5'];let email='',pass='',tok='',cd;
+const show=n=>{F.forEach((f,i)=>$('#'+f).hidden=i!==n-1);$('#e').textContent='';const x=$('#'+F[n-1]).querySelector('input:not([type=checkbox])');x&&x.focus()};
+const post=async(u,b)=>{try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)$('#e').textContent=j.error||'Something went wrong.';return r.ok?j:null}catch{$('#e').textContent='Network error. Check your connection.';return null}};
+const M={db:'The login service is starting. Please try again in a moment.',expired:'Your subscription has expired. Please contact your administrator.',session:'Your session ended. Please sign in again.',disabled:'This account has been disabled by your administrator.'};
+const q=new URLSearchParams(location.search).get('e');if(M[q]){$('#note').hidden=false;$('#note').textContent=M[q]}
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>show(1));
+const sendOtp=async()=>{const j=await post('/api/auth/otp-send',{email});if(!j)return false;$('#note').hidden=!j.dev;$('#note').textContent='Email delivery is not configured on this server, so the code was printed in the server console.';clearInterval(cd);let s=60;const r=$('#rs');r.disabled=true;cd=setInterval(()=>{r.textContent=--s>0?`Resend in ${s}s`:'Resend code';if(s<=0){r.disabled=false;clearInterval(cd)}},1e3);return true};
+$('#f1').onsubmit=async e=>{e.preventDefault();email=$('#em').value.trim().toLowerCase();const j=await post('/api/auth/email',{email});if(!j)return;$('#note').hidden=true;if(j.next==='password')show(2);else{$('#to').textContent=email;show(3);if(!await sendOtp())show(1)}};
+$('#rs').onclick=sendOtp;
+$('#f3').onsubmit=async e=>{e.preventDefault();const j=await post('/api/auth/otp-verify',{email,otp:$('#otp').value});if(j){tok=j.token;show(4)}};
+$('#f4').onsubmit=async e=>{e.preventDefault();pass=$('#n1').value;if(await post('/api/auth/password',{email,token:tok,password:pass,confirm:$('#n2').value}))show(5)};
+const login=async rm=>{const j=await post('/api/auth/login',{email,password:pass,remember:rm});if(j)location=j.next};
+$('#f2').onsubmit=e=>{e.preventDefault();pass=$('#pw').value;login($('#rm1').checked)};
+$('#f5').onsubmit=e=>{e.preventDefault();login($('#rm2').checked)};
+</script></body></html>

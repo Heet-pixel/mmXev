@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="/img/favicon.png" />
+<title>MarketMinds × EquiVerse — Client Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="dashboard-body">
+
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <p class="brand">MarketMinds <span class="x">×</span> EquiVerse</p>
+      <p class="brand-sub">Client Ledger</p>
+
+      <div class="stat-block">
+        <p class="stat-number" id="stat-total">0</p>
+        <p class="stat-label">Total clients</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-chip stat-active">
+          <p class="stat-chip-number" id="stat-active">0</p>
+          <p class="stat-chip-label">Active</p>
+        </div>
+        <div class="stat-chip stat-soon">
+          <p class="stat-chip-number" id="stat-soon">0</p>
+          <p class="stat-chip-label">Expiring soon</p>
+        </div>
+        <div class="stat-chip stat-expired">
+          <p class="stat-chip-number" id="stat-expired">0</p>
+          <p class="stat-chip-label">Expired</p>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="overview-chart" width="220" height="220"></canvas>
+      </div>
+
+      <button id="logout-btn" class="logout-btn">Sign out</button>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+      <div id="alert-banner" class="alert-banner" hidden>
+        <p class="alert-title">
+          <span id="alert-count">0</span> client<span id="alert-plural">s</span> ending within 10 days
+        </p>
+        <ul id="alert-list" class="alert-list"></ul>
+      </div>
+
+      <div class="toolbar">
+        <h1 class="page-title">Clients</h1>
+        <div class="toolbar-actions">
+          <button id="export-btn" class="btn btn-ghost">Export to Excel</button>
+          <button id="export-pdf-btn" class="btn btn-ghost">Download PDF</button>
+          <button id="add-client-btn" class="btn btn-primary">+ Add client</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="client-table">
+          <thead>
+            <tr id="table-head-row">
+              <th>Name</th>
+              <th>Month start</th>
+              <th>Month end</th>
+              <th>Days left</th>
+              <th>Status</th>
+              <!-- dynamic extra-field columns are injected before Actions -->
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <tr id="empty-row">
+              <td colspan="6" class="empty-cell">No clients yet — add your first one to get started.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit client modal -->
+  <div id="client-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Add client</h2>
+        <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <form id="client-form">
+        <input type="hidden" id="client-id" />
+
+        <label for="client-name">Client name</label>
+        <input type="text" id="client-name" placeholder="e.g. Horizon Retail Co." required />
+
+        <div class="form-row">
+          <div>
+            <label for="month-start">Month start</label>
+            <input type="date" id="month-start" required />
+          </div>
+          <div>
+            <label for="month-end">Month end</label>
+            <input type="date" id="month-end" required />
+          </div>
+        </div>
+
+        <div class="extra-fields-head">
+          <span>Additional details</span>
+          <button type="button" id="add-field-btn" class="btn btn-tiny">+ Add field</button>
+        </div>
+        <div id="extra-fields-list" class="extra-fields-list"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="delete-client-btn" class="btn btn-danger" hidden>Delete client</button>
+          <button type="submit" class="btn btn-primary">Save client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

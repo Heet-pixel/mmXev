@@ -25,7 +25,7 @@ marketxverse-dashboard/ is your original client ledger, unchanged and run separa
   Verify every website URL before launch. Descriptions are neutral on purpose (no returns, rankings or "best" claims).
 - **Theme:** default is now "Ice" (white + pale glacier blue). The dark theme is still available from the sun/moon button.
   Colours are CSS variables at the top of `site/assets/site.css`.
-- **WhatsApp:** one number everywhere (`917984990315`). In JS it is `WA_NUMBER` at the top of `site/assets/site.js`.
+- **WhatsApp:** one number everywhere (`919370667346`). In JS it is `WA_NUMBER` at the top of `site/assets/site.js`.
 - Member pages (`public/`) were re-coloured to match and the login/privacy card no longer overflows on phones.
 - Run as before: `npm install` then `node server.js`.
 
